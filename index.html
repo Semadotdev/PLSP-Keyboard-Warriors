@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Keyboard Warriors | Elite Typing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { ccse: { navy: '#011C38', orange: '#E66A19', maroon: '#611B22', dark: '#001021' } } } } }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col items-center relative">
+
+    <div id="toastContainer" class="fixed top-4 right-4 z-[9999] flex flex-col gap-3 pointer-events-none"></div>
+
+    <div class="fixed inset-0 z-[-1] overflow-hidden pointer-events-none">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-ccse-navy via-[#011226] to-[#000814]"></div>
+        <div class="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-ccse-orange/10 blur-[100px] sm:blur-[120px] animate-drift"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[60vw] h-[60vw] rounded-full bg-ccse-maroon/20 blur-[120px] sm:blur-[150px] animate-drift-slow"></div>
+        <div class="absolute top-[30%] left-[50%] w-[40vw] h-[40vw] rounded-full bg-blue-900/10 blur-[100px] animate-drift-delayed"></div>
+        <div class="absolute inset-0 opacity-[0.03] mix-blend-overlay" style="background-image: url('data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'1\'/%3E%3C/g%3E%3C/svg%3E');"></div>
+    </div>
+
+    <nav class="w-full max-w-6xl flex justify-between items-center py-4 sm:py-6 px-4 z-10">
+        <div class="flex items-center gap-2 sm:gap-3 cursor-pointer" onclick="switchView('landingView')">
+            <div class="w-8 h-8 sm:w-10 sm:h-10 bg-ccse-orange rounded-lg flex items-center justify-center font-bold text-lg sm:text-xl shadow-[0_0_15px_rgba(230,106,25,0.4)]">K</div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight hidden sm:block">KEYBOARD<span class="text-ccse-orange">WARRIORS</span></h1>
+        </div>
+
+        <div id="authButtons" class="flex items-center gap-3 sm:gap-6">
+            <button type="button" onclick="openAuth('login')" class="text-gray-300 hover:text-white transition-colors font-medium text-sm sm:text-base">Login</button>
+            <button type="button" onclick="openAuth('signup')" class="px-4 sm:px-5 py-2 sm:py-2.5 bg-ccse-orange hover:bg-[#c95b12] text-white rounded-xl font-bold transition-all shadow-lg shadow-ccse-orange/20 active:scale-95 text-sm sm:text-base">Register</button>
+        </div>
+        <div id="userProfile" class="hidden-view flex items-center gap-2 sm:gap-3">
+            <div class="text-right hidden md:block">
+                <p id="userNameDisplay" class="text-sm font-bold text-white leading-tight"></p>
+                <p id="userCollegeDisplay" class="text-xs text-ccse-orange leading-tight"></p>
+            </div>
+            <button type="button" id="playerDashBtn" onclick="switchView('playerDashboardView')" class="text-xs bg-ccse-dark border border-ccse-maroon px-2 sm:px-3 py-1.5 rounded-md hover:bg-ccse-maroon/50 transition-colors">Dashboard</button>
+            <button type="button" id="adminBtn" onclick="switchView('adminDashboardView')" class="hidden-view text-xs bg-ccse-orange/20 text-ccse-orange border border-ccse-orange/50 px-2 sm:px-3 py-1.5 rounded-md hover:bg-ccse-orange/40 transition-colors">Admin</button>
+            <button type="button" onclick="openLogoutModal()" class="text-xs border border-gray-600 px-2 sm:px-3 py-1.5 rounded-md hover:bg-red-500/20 hover:text-red-400 transition-colors">Logout</button>
+        </div>
+    </nav>
+
+    <main id="landingView" class="app-view flex-1 w-full flex flex-col items-center justify-center px-4 py-8 sm:py-12 text-center fade-in z-10">
+        <div class="inline-block px-3 sm:px-4 py-1.5 rounded-full border border-ccse-orange/50 bg-ccse-orange/10 text-ccse-orange text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 backdrop-blur-sm">Global Typing Arena</div>
+        <h2 class="text-4xl sm:text-5xl md:text-7xl font-extrabold mb-4 sm:mb-6 tracking-tighter leading-tight italic">
+            TYPE <span class="text-ccse-orange drop-shadow-[0_0_15px_rgba(230,106,25,0.3)]">FASTER</span>,<br>RANK HIGHER.
+        </h2>
+        <p class="text-gray-300 max-w-xl mb-8 sm:mb-12 text-base sm:text-lg px-2">Battle through 3 rounds of intense typing. Save your scores and compete for the top spot in CCSE.</p>
+        <button type="button" onclick="startChallenge()" class="group relative px-8 sm:px-12 py-4 sm:py-5 bg-white text-ccse-navy rounded-2xl hover:bg-ccse-orange hover:text-white transition-all transform hover:scale-105 active:scale-95 shadow-[0_0_30px_rgba(230,106,25,0.4)]">
+            <span class="block font-black text-xl sm:text-2xl tracking-wide">START GLOBAL MATCH</span>
+        </button>
+    </main>
+
+    <main id="playerDashboardView" class="app-view hidden-view flex-1 w-full max-w-6xl flex flex-col px-4 py-6 sm:py-12 fade-in z-10">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-8 gap-4">
+            <div>
+                <h2 class="text-3xl sm:text-4xl font-black text-white italic">WARRIOR <span class="text-ccse-orange">DASHBOARD</span></h2>
+                <p class="text-gray-300 mt-1 sm:mt-2 text-sm sm:text-base">Track your progression and register for upcoming events.</p>
+            </div>
+            <button type="button" onclick="startChallenge()" class="w-full sm:w-auto px-6 py-3 bg-ccse-orange hover:bg-[#c95b12] text-white rounded-xl font-bold transition-all shadow-lg shadow-ccse-orange/20 active:scale-95 text-center">
+                Play Global Match
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-8 sm:mb-10">
+            <div class="glass p-5 sm:p-6 rounded-2xl border border-ccse-maroon flex items-center justify-between hover:border-ccse-orange/50 transition-colors duration-300">
+                <div><p class="text-gray-400 text-[10px] sm:text-xs uppercase tracking-widest font-bold mb-1">Personal Best</p><div class="text-3xl sm:text-4xl font-black mono text-ccse-orange"><span id="playerPb">0</span> <span class="text-sm sm:text-lg text-gray-400">WPM</span></div></div><div class="text-3xl sm:text-4xl opacity-20">🚀</div>
+            </div>
+            <div class="glass p-5 sm:p-6 rounded-2xl border border-ccse-maroon flex items-center justify-between hover:border-ccse-orange/50 transition-colors duration-300">
+                <div><p class="text-gray-400 text-[10px] sm:text-xs uppercase tracking-widest font-bold mb-1">Avg Accuracy</p><div class="text-3xl sm:text-4xl font-black mono text-white"><span id="playerAvgAcc">0</span><span class="text-lg sm:text-2xl text-gray-400">%</span></div></div><div class="text-3xl sm:text-4xl opacity-20">🎯</div>
+            </div>
+            <div class="glass p-5 sm:p-6 rounded-2xl border border-ccse-maroon flex items-center justify-between hover:border-ccse-orange/50 transition-colors duration-300">
+                <div><p class="text-gray-400 text-[10px] sm:text-xs uppercase tracking-widest font-bold mb-1">Total Matches</p><div class="text-3xl sm:text-4xl font-black mono text-white" id="playerTotalMatches">0</div></div><div class="text-3xl sm:text-4xl opacity-20">⚔️</div>
+            </div>
+        </div>
+
+        <div class="glass rounded-2xl border border-ccse-maroon overflow-hidden flex flex-col shadow-2xl backdrop-blur-xl">
+            <div class="p-4 sm:p-6 border-b border-ccse-maroon flex gap-4 sm:gap-8 bg-ccse-dark/60 overflow-x-auto whitespace-nowrap modal-scroll">
+                <button type="button" id="tabRecent" onclick="switchWarriorTab('recent')" class="text-base sm:text-lg font-bold text-ccse-orange border-b-2 border-ccse-orange pb-1 transition-colors drop-shadow-md">Recent Matches</button>
+                <button type="button" id="tabLeaderboard" onclick="switchWarriorTab('leaderboard')" class="text-base sm:text-lg font-bold text-gray-500 hover:text-gray-300 border-b-2 border-transparent pb-1 transition-colors">Global Leaderboard</button>
+                <button type="button" id="tabEvents" onclick="switchWarriorTab('events')" class="text-base sm:text-lg font-bold text-gray-500 hover:text-gray-300 border-b-2 border-transparent pb-1 transition-colors flex items-center gap-2">Special Events <span class="bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full animate-pulse">NEW</span></button>
+            </div>
+
+            <div id="warriorRecentView" class="overflow-x-auto w-full modal-scroll flex flex-col justify-between min-h-[300px]">
+                <table class="w-full text-left border-collapse min-w-[500px]">
+                    <thead><tr class="bg-ccse-maroon/30 text-gray-400 text-[9px] sm:text-[10px] uppercase tracking-widest"><th class="p-3 sm:p-4 font-semibold">Date & Time</th><th class="p-3 sm:p-4 font-semibold text-right">Average WPM</th><th class="p-3 sm:p-4 font-semibold text-right">Accuracy</th><th class="p-3 sm:p-4 font-semibold text-center">Rounds Cleared</th></tr></thead>
+                    <tbody id="warriorRecentBody" class="text-gray-300 text-xs sm:text-sm divide-y divide-ccse-maroon/30"><tr><td colspan="4" class="p-6 sm:p-8 text-center text-gray-500">Loading recent matches...</td></tr></tbody>
+                </table>
+                <div id="warriorRecentPagination" class="w-full bg-ccse-dark/40 border-t border-ccse-maroon/30"></div>
+            </div>
+
+            <div id="warriorLeaderboardView" class="overflow-x-auto w-full hidden-view modal-scroll flex flex-col justify-between min-h-[300px]">
+                <table class="w-full text-left border-collapse min-w-[500px]">
+                    <thead><tr class="bg-ccse-maroon/30 text-gray-400 text-[9px] sm:text-[10px] uppercase tracking-widest"><th class="p-3 sm:p-4 font-semibold text-center w-12 sm:w-16">Rank</th><th class="p-3 sm:p-4 font-semibold">Player Name</th><th class="p-3 sm:p-4 font-semibold">College</th><th class="p-3 sm:p-4 font-semibold text-right">WPM</th><th class="p-3 sm:p-4 font-semibold text-right">Accuracy</th></tr></thead>
+                    <tbody id="warriorLeaderboardBody" class="text-gray-300 text-xs sm:text-sm divide-y divide-ccse-maroon/30"><tr><td colspan="5" class="p-6 sm:p-8 text-center text-gray-500">Loading leaderboard...</td></tr></tbody>
+                </table>
+                <div id="warriorLeaderboardPagination" class="w-full bg-ccse-dark/40 border-t border-ccse-maroon/30"></div>
+            </div>
+
+            <div id="warriorEventsView" class="hidden-view p-4 sm:p-6 min-h-[300px]">
+                <div id="warriorEventsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+    </main>
+
+    <main id="adminDashboardView" class="app-view hidden-view flex-1 w-full max-w-6xl flex flex-col px-4 py-6 sm:py-12 fade-in z-10">
+        <div class="mb-6 sm:mb-8 border-b border-ccse-maroon pb-4 sm:pb-6">
+            <div class="inline-block px-2 sm:px-3 py-1 bg-ccse-maroon/80 text-white text-[10px] sm:text-xs font-bold uppercase tracking-widest rounded mb-2 border border-red-400/30">Restricted Access</div>
+            <h2 class="text-3xl sm:text-4xl font-black text-white italic">SYSTEM <span class="text-ccse-orange">ADMINISTRATOR</span></h2>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8 sm:mb-10">
+            <div class="glass bg-ccse-dark/40 p-4 sm:p-6 rounded-2xl border border-ccse-maroon hover:border-ccse-orange/50 transition-colors">
+                <p class="text-gray-400 text-[9px] sm:text-[10px] uppercase tracking-widest font-bold mb-1">Total Warriors</p>
+                <div class="text-2xl sm:text-3xl font-black text-white" id="adminTotalUsers">0</div>
+            </div>
+            <div class="glass bg-ccse-dark/40 p-4 sm:p-6 rounded-2xl border border-ccse-maroon hover:border-ccse-orange/50 transition-colors">
+                <p class="text-gray-400 text-[9px] sm:text-[10px] uppercase tracking-widest font-bold mb-1">Global Avg WPM</p>
+                <div class="text-2xl sm:text-3xl font-black text-white" id="adminGlobalWpm">0</div>
+            </div>
+            <div class="glass bg-ccse-dark/40 p-4 sm:p-6 rounded-2xl border border-ccse-maroon hover:border-ccse-orange/50 transition-colors">
+                <p class="text-gray-400 text-[9px] sm:text-[10px] uppercase tracking-widest font-bold mb-1">Peak Record</p>
+                <div class="text-2xl sm:text-3xl font-black text-ccse-orange drop-shadow-md"><span id="adminHighestWpm">0</span> <span class="text-sm sm:text-lg text-gray-500">WPM</span></div>
+            </div>
+            <div class="glass bg-ccse-dark/40 p-4 sm:p-6 rounded-2xl border border-ccse-maroon hover:border-ccse-orange/50 transition-colors">
+                <p class="text-gray-400 text-[9px] sm:text-[10px] uppercase tracking-widest font-bold mb-1">Server Status</p>
+                <div class="text-lg sm:text-xl font-black text-green-400 flex items-center gap-2 mt-1 sm:mt-2 drop-shadow-md">
+                    ONLINE <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-green-500 animate-ping"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass rounded-2xl border border-ccse-maroon overflow-hidden shadow-2xl backdrop-blur-xl">
+            <div class="p-4 sm:p-6 border-b border-ccse-maroon flex gap-4 sm:gap-8 bg-ccse-dark/60 overflow-x-auto whitespace-nowrap modal-scroll">
+                <button type="button" id="adminTabLeaderboard" onclick="switchAdminTab('leaderboard')" class="text-base sm:text-lg font-bold text-ccse-orange border-b-2 border-ccse-orange pb-1 transition-colors drop-shadow-md">Global Leaderboard</button>
+                <button type="button" id="adminTabUsers" onclick="switchAdminTab('users')" class="text-base sm:text-lg font-bold text-gray-500 hover:text-gray-300 border-b-2 border-transparent pb-1 transition-colors">Manage Warriors</button>
+                <button type="button" id="adminTabEvents" onclick="switchAdminTab('events')" class="text-base sm:text-lg font-bold text-gray-500 hover:text-gray-300 border-b-2 border-transparent pb-1 transition-colors">Manage Events</button>
+            </div>
+
+            <div id="adminLeaderboardView" class="overflow-x-auto w-full modal-scroll flex flex-col justify-between min-h-[400px]">
+                <table class="w-full text-left border-collapse min-w-[500px]">
+                    <thead><tr class="bg-ccse-maroon/30 text-gray-400 text-[9px] sm:text-[10px] uppercase tracking-widest"><th class="p-3 sm:p-4 font-semibold text-center w-12 sm:w-16">Rank</th><th class="p-3 sm:p-4 font-semibold">Player Name</th><th class="p-3 sm:p-4 font-semibold">College</th><th class="p-3 sm:p-4 font-semibold text-right">WPM</th><th class="p-3 sm:p-4 font-semibold text-right">Accuracy</th></tr></thead>
+                    <tbody id="adminLeaderboardBody" class="text-gray-300 text-xs sm:text-sm divide-y divide-ccse-maroon/30"></tbody>
+                </table>
+                <div id="adminLeaderboardPagination" class="w-full bg-ccse-dark/40 border-t border-ccse-maroon/30"></div>
+            </div>
+
+            <div id="adminUsersView" class="overflow-x-auto w-full hidden-view modal-scroll flex flex-col justify-between min-h-[400px]">
+                <table class="w-full text-left border-collapse min-w-[600px]">
+                    <thead><tr class="bg-ccse-maroon/30 text-gray-400 text-[9px] sm:text-[10px] uppercase tracking-widest"><th class="p-3 sm:p-4 font-semibold">Warrior Name</th><th class="p-3 sm:p-4 font-semibold">College</th><th class="p-3 sm:p-4 font-semibold text-center">Status</th><th class="p-3 sm:p-4 font-semibold text-right">Actions</th></tr></thead>
+                    <tbody id="adminUsersBody" class="text-gray-300 text-xs sm:text-sm divide-y divide-ccse-maroon/30"></tbody>
+                </table>
+                <div id="adminUsersPagination" class="w-full bg-ccse-dark/40 border-t border-ccse-maroon/30"></div>
+            </div>
+
+            <div id="adminEventsView" class="hidden-view p-4 sm:p-6 min-h-[400px]">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-white italic">Active & Past Events</h3>
+                    <button type="button" onclick="openCreateEventModal()" class="px-4 py-2 bg-ccse-orange hover:bg-[#c95b12] text-white rounded font-bold text-sm transition-all shadow-md active:scale-95">+ Create Event</button>
+                </div>
+                <div id="adminEventsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+    </main>
+
+    <div id="createEventModal" class="hidden-view fixed inset-0 glass-heavy z-[70] flex items-center justify-center p-4 backdrop-blur-xl">
+        <div class="glass bg-ccse-dark/90 w-full max-w-2xl p-6 sm:p-8 rounded-[2rem] border border-ccse-orange shadow-[0_0_50px_rgba(230,106,25,0.15)] flex flex-col max-h-[95vh] overflow-y-auto modal-scroll">
+            <div class="flex justify-between items-start mb-6 border-b border-ccse-maroon pb-4">
+                <h2 class="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter drop-shadow-md">Create Special Event</h2>
+                <button type="button" onclick="closeCreateEventModal()" class="text-gray-500 hover:text-white text-2xl transition-colors">&times;</button>
+            </div>
+            
+            <form id="createEventForm" class="flex flex-col gap-5">
+                <div>
+                    <label class="text-[10px] uppercase tracking-widest text-gray-400 mb-1 block ml-1">Event Title</label>
+                    <input id="evTitle" type="text" required placeholder="e.g., CCSE Typing Midterms" class="w-full p-3 rounded-xl bg-black/40 border border-ccse-maroon focus:border-ccse-orange text-white text-sm outline-none transition-all shadow-inner">
+                </div>
+                
+                <div class="bg-black/40 border border-ccse-maroon rounded-xl p-4 shadow-inner mb-2">
+                    <h4 class="text-[10px] uppercase tracking-widest text-white font-bold mb-3 flex items-center gap-2">
+                        <span>Timeline Validator</span>
+                        <span id="timelineBadge" class="px-2 py-0.5 rounded text-[8px] bg-red-500/20 text-red-400 border border-red-500/30">INVALID</span>
+                    </h4>
+                    <ul class="text-xs space-y-2 font-mono" id="timelineChecklist">
+                        <li id="check-dates-filled" class="text-gray-500 flex items-center gap-2"><span class="w-4">⚪</span> All dates configured</li>
+                        <li id="check-reg-to-event" class="text-gray-500 flex items-center gap-2"><span class="w-4">⚪</span> Registration ends before Event begins</li>
+                    </ul>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-[10px] uppercase tracking-widest text-ccse-orange mb-1 block ml-1 font-bold">Registration Window</label>
+                        <div onclick="openDualDatePicker('evRegStart', 'evRegEnd', 'evReg', 'Registration Window')" id="display-evReg" class="w-full p-3 rounded-xl bg-black/40 border border-ccse-maroon hover:border-ccse-orange cursor-pointer text-gray-400 text-xs transition-all shadow-inner flex justify-between items-center">
+                            <span id="text-evReg" class="font-mono">Select Start & End Date</span> <span>📅</span>
+                        </div>
+                        <input type="hidden" id="evRegStart" required>
+                        <input type="hidden" id="evRegEnd" required>
+                    </div>
+                    
+                    <div>
+                        <label class="text-[10px] uppercase tracking-widest text-green-400 mb-1 block ml-1 font-bold">Live Event Window</label>
+                        <div onclick="openDualDatePicker('evStart', 'evEnd', 'evEvent', 'Live Event Window')" id="display-evEvent" class="w-full p-3 rounded-xl bg-black/40 border border-ccse-maroon hover:border-ccse-orange cursor-pointer text-gray-400 text-xs transition-all shadow-inner flex justify-between items-center">
+                            <span id="text-evEvent" class="font-mono">Select Start & End Date</span> <span>📅</span>
+                        </div>
+                        <input type="hidden" id="evStart" required>
+                        <input type="hidden" id="evEnd" required>
+                    </div>
+                </div>
+                
+                <div class="p-4 border border-dashed border-ccse-orange/50 rounded-xl bg-black/20 mt-2">
+                    <label class="text-[10px] uppercase tracking-widest text-gray-400 mb-2 block font-bold text-center">Upload Event Word Bank (.txt)</label>
+                    <input type="file" id="evWordsFile" accept=".txt" required class="w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-ccse-orange/20 file:text-ccse-orange hover:file:bg-ccse-orange/30 transition-all cursor-pointer">
+                    <p id="evWordCount" class="text-center text-xs text-green-400 mt-2 font-mono font-bold hidden-view">0 words loaded</p>
+                </div>
+                
+                <button type="submit" id="evSubmitBtn" disabled class="w-full py-4 rounded-xl bg-gray-700 text-gray-400 font-black text-lg transition-all shadow-xl mt-2 cursor-not-allowed">FIX TIMELINE TO CREATE</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dualDatePickerModal" class="hidden-view fixed inset-0 glass-heavy z-[110] flex items-center justify-center p-4 backdrop-blur-xl">
+        <div class="glass bg-ccse-dark/95 w-full max-w-sm p-6 rounded-[2rem] border border-ccse-orange/50 shadow-[0_0_50px_rgba(230,106,25,0.2)] flex flex-col fade-in">
+            <h3 id="dpTitle" class="text-white font-bold text-lg mb-4 text-center uppercase tracking-widest drop-shadow-md">Select Window</h3>
+            
+            <div class="flex w-full mb-4 bg-black/50 rounded-lg p-1 border border-ccse-maroon/50 shadow-inner">
+                <button type="button" id="dpTabStart" onclick="switchDpTab('start')" class="flex-1 py-2 rounded-md text-[10px] sm:text-xs font-bold uppercase tracking-widest bg-ccse-orange text-white shadow transition-all">Start Time</button>
+                <button type="button" id="dpTabEnd" onclick="switchDpTab('end')" class="flex-1 py-2 rounded-md text-[10px] sm:text-xs font-bold uppercase tracking-widest text-gray-400 hover:text-white transition-all">End Time</button>
+            </div>
+            
+            <div class="flex justify-between items-center mb-4 text-white">
+                <button type="button" onclick="changeMonth(-1)" class="p-2 hover:text-ccse-orange transition-colors font-bold">&lt;</button>
+                <div id="dpMonthYear" class="font-bold tracking-wide text-sm">April 2026</div>
+                <button type="button" onclick="changeMonth(1)" class="p-2 hover:text-ccse-orange transition-colors font-bold">&gt;</button>
+            </div>
+            
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-gray-400 mb-2 font-bold uppercase tracking-widest">
+                <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+            </div>
+            <div id="dpGrid" class="grid grid-cols-7 gap-1 text-center text-sm text-gray-300 mb-6 font-mono">
+                </div>
+            
+            <div class="flex justify-center gap-2 mb-6 border-t border-ccse-maroon/50 pt-6">
+                <select id="dpHour" class="bg-black/50 border border-ccse-maroon rounded-lg p-2 text-white outline-none focus:border-ccse-orange font-mono text-center shadow-inner cursor-pointer"></select>
+                <span class="text-white self-center font-bold text-xl">:</span>
+                <select id="dpMinute" class="bg-black/50 border border-ccse-maroon rounded-lg p-2 text-white outline-none focus:border-ccse-orange font-mono text-center shadow-inner cursor-pointer"></select>
+                <select id="dpAmPm" class="bg-black/50 border border-ccse-maroon rounded-lg p-2 text-ccse-orange font-bold outline-none focus:border-ccse-orange font-mono text-center shadow-inner cursor-pointer">
+                    <option value="AM">AM</option>
+                    <option value="PM">PM</option>
+                </select>
+            </div>
+            
+            <div class="flex gap-3">
+                <button type="button" onclick="closeDualDatePicker()" class="flex-1 py-3 rounded-xl border border-gray-600 text-gray-400 font-bold hover:bg-gray-800 hover:text-white transition-all active:scale-95 text-sm uppercase">Cancel</button>
+                <button type="button" onclick="confirmDualDatePicker()" class="flex-1 py-3 rounded-xl bg-ccse-orange hover:bg-[#c95b12] text-white font-black transition-all active:scale-95 shadow-[0_0_15px_rgba(230,106,25,0.4)] text-sm uppercase">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="eventDetailsModal" class="hidden-view fixed inset-0 glass-heavy z-[80] flex items-center justify-center p-4 backdrop-blur-xl">
+        <div class="glass bg-ccse-dark/90 w-full max-w-2xl p-6 sm:p-8 rounded-[2rem] border border-ccse-maroon shadow-[0_0_50px_rgba(97,27,34,0.3)] flex flex-col max-h-[90vh]">
+            <div class="flex justify-between items-start mb-6 border-b border-ccse-maroon pb-4">
+                <h2 id="detTitle" class="text-2xl sm:text-3xl font-black text-white uppercase italic tracking-tighter drop-shadow-md">Event Details</h2>
+                <button type="button" onclick="closeEventDetailsModal()" class="text-gray-500 hover:text-white text-3xl transition-colors">&times;</button>
+            </div>
+            <div class="overflow-y-auto flex-1 modal-scroll">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-black/30 p-4 rounded-xl border border-ccse-maroon/50 shadow-inner">
+                        <p class="text-[10px] uppercase tracking-widest text-ccse-orange font-bold mb-1">Registration Window</p>
+                        <p id="detRegStart" class="text-white text-xs font-mono mb-1"></p>
+                        <p id="detRegEnd" class="text-white text-xs font-mono"></p>
+                    </div>
+                    <div class="bg-black/30 p-4 rounded-xl border border-ccse-maroon/50 shadow-inner">
+                        <p class="text-[10px] uppercase tracking-widest text-green-400 font-bold mb-1">Live Event Window</p>
+                        <p id="detEvStart" class="text-white text-xs font-mono mb-1"></p>
+                        <p id="detEvEnd" class="text-white text-xs font-mono"></p>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-end mb-2">
+                        <h3 class="text-white font-bold text-sm uppercase tracking-widest">Word Bank Collection</h3>
+                        <span id="detWordCount" class="text-ccse-orange text-xs font-mono font-bold"></span>
+                    </div>
+                    <div id="detWordsList" class="bg-black/40 border border-ccse-maroon rounded-xl p-4 text-gray-400 font-mono text-xs leading-relaxed max-h-[250px] overflow-y-auto modal-scroll break-words flex flex-wrap gap-2 shadow-inner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="eventLeaderboardModal" class="hidden-view fixed inset-0 glass-heavy z-[80] flex items-center justify-center p-4 backdrop-blur-xl">
+        <div class="glass bg-ccse-dark/90 w-full max-w-4xl p-6 sm:p-8 rounded-[2rem] border border-ccse-maroon shadow-[0_0_50px_rgba(97,27,34,0.3)] flex flex-col max-h-[90vh]">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="elTitle" class="text-2xl sm:text-3xl font-black text-white uppercase italic tracking-tighter drop-shadow-md">Event Leaderboard</h2>
+                <button type="button" onclick="closeEventLeaderboardModal()" class="text-gray-500 hover:text-white text-3xl transition-colors">&times;</button>
+            </div>
+            <div class="overflow-y-auto flex-1 modal-scroll border border-ccse-maroon/30 rounded-xl bg-black/20 flex flex-col justify-between">
+                <table class="w-full text-left border-collapse min-w-[400px]">
+                    <thead>
+                        <tr class="bg-ccse-maroon/40 text-gray-400 text-[10px] uppercase tracking-widest sticky top-0 backdrop-blur-md">
+                            <th class="p-4 font-semibold text-center w-16">Rank</th>
+                            <th class="p-4 font-semibold">Warrior</th>
+                            <th class="p-4 font-semibold text-right">WPM</th>
+                            <th class="p-4 font-semibold text-right">Acc</th>
+                        </tr>
+                    </thead>
+                    <tbody id="elBody" class="text-gray-300 text-sm divide-y divide-ccse-maroon/20"></tbody>
+                </table>
+                <div id="eventLeaderboardPagination" class="w-full bg-ccse-dark/40 border-t border-ccse-maroon/30 mt-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="registrationModal" class="hidden-view fixed inset-0 glass-heavy z-[100] flex items-center justify-center p-4 backdrop-blur-xl">
+        <div class="glass bg-ccse-dark/90 w-full max-w-[450px] p-8 sm:p-10 rounded-[2.5rem] border border-ccse-orange shadow-[0_0_50px_rgba(230,106,25,0.2)] text-center fade-in">
+            <div class="w-20 h-20 rounded-2xl bg-ccse-orange/10 border border-ccse-orange/30 mx-auto flex items-center justify-center mb-6 rotate-3"><span class="text-4xl">⚔️</span></div>
+            <h2 class="text-3xl font-black text-white mb-3 uppercase tracking-tighter italic">Join the <span class="text-ccse-orange">Roster?</span></h2>
+            <p class="text-gray-400 text-sm sm:text-base mb-8 leading-relaxed">By registering, your account will be added to this event's leaderboard. Ready to prove your speed?</p>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button type="button" onclick="closeRegistrationModal()" class="flex-1 py-4 rounded-xl border border-gray-600 text-gray-400 font-bold hover:bg-gray-800 hover:text-white transition-all active:scale-95">DECLINE</button>
+                <button type="button" id="confirmRegistrationBtn" class="flex-1 py-4 rounded-xl bg-ccse-orange hover:bg-[#c95b12] text-white font-black transition-all active:scale-95 shadow-[0_0_20px_rgba(230,106,25,0.4)]">I'M READY</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminViewUserModal" class="hidden-view fixed inset-0 glass-heavy z-[70] flex items-center justify-center p-4 backdrop-blur-xl">
+        <div class="glass bg-ccse-dark/90 w-full max-w-3xl p-6 sm:p-10 rounded-[2rem] border border-ccse-maroon shadow-[0_0_50px_rgba(230,106,25,0.15)] flex flex-col max-h-[90vh]">
+            <div class="flex justify-between items-start mb-6">
+                <div><h2 id="viewUserName" class="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter drop-shadow-md">Warrior Name</h2><p id="viewUserCollege" class="text-ccse-orange text-xs sm:text-sm font-mono tracking-widest uppercase">College</p></div>
+                <button type="button" onclick="closeViewUserModal()" class="text-gray-500 hover:text-white text-2xl sm:text-3xl transition-colors">&times;</button>
+            </div>
+            <div class="grid grid-cols-3 gap-3 sm:gap-6 mb-6">
+                <div class="bg-black/30 p-3 sm:p-4 rounded-xl border border-ccse-maroon/50 shadow-inner text-center"><p class="text-gray-400 text-[8px] sm:text-[10px] uppercase font-bold tracking-widest mb-1">Personal Best</p><div class="text-xl sm:text-2xl font-black text-ccse-orange" id="viewUserPb">0</div></div>
+                <div class="bg-black/30 p-3 sm:p-4 rounded-xl border border-ccse-maroon/50 shadow-inner text-center"><p class="text-gray-400 text-[8px] sm:text-[10px] uppercase font-bold tracking-widest mb-1">Avg Accuracy</p><div class="text-xl sm:text-2xl font-black text-white" id="viewUserAcc">0%</div></div>
+                <div class="bg-black/30 p-3 sm:p-4 rounded-xl border border-ccse-maroon/50 shadow-inner text-center"><p class="text-gray-400 text-[8px] sm:text-[10px] uppercase font-bold tracking-widest mb-1">Total Matches</p><div class="text-xl sm:text-2xl font-black text-white" id="viewUserMatches">0</div></div>
+            </div>
+            <h3 class="text-white text-sm sm:text-base font-bold mb-3">Recent Match History</h3>
+            <div class="overflow-y-auto flex-1 modal-scroll pr-2 border border-ccse-maroon/30 rounded-xl bg-black/20">
+                <table class="w-full text-left border-collapse">
+                    <thead><tr class="bg-ccse-maroon/20 text-gray-400 text-[9px] uppercase tracking-widest sticky top-0 backdrop-blur-md"><th class="p-3 font-semibold">Date</th><th class="p-3 font-semibold text-right">WPM</th><th class="p-3 font-semibold text-right">Acc</th></tr></thead>
+                    <tbody id="viewUserHistoryBody" class="text-gray-300 text-xs divide-y divide-ccse-maroon/20"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="banModal" class="hidden-view fixed inset-0 glass-heavy z-[70] flex items-center justify-center p-4 backdrop-blur-xl">
+        <div class="glass bg-ccse-dark/90 w-full max-w-[400px] p-6 sm:p-10 rounded-[2rem] border border-ccse-maroon shadow-[0_0_50px_rgba(230,106,25,0.15)] text-center fade-in">
+            <div class="w-16 h-16 rounded-full bg-ccse-maroon/30 border border-ccse-maroon mx-auto flex items-center justify-center mb-6"><span id="banModalIcon" class="text-3xl">⚠️</span></div>
+            <h2 id="banModalTitle" class="text-2xl sm:text-3xl font-black text-white mb-2 uppercase tracking-tighter drop-shadow-md">Confirm Action</h2>
+            <p id="banModalDesc" class="text-gray-400 text-sm sm:text-base mb-8">Are you sure?</p>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button type="button" onclick="closeBanModal()" class="w-full py-4 rounded-xl border border-gray-600 text-gray-300 font-bold hover:bg-gray-800 transition-colors">Cancel</button>
+                <button type="button" id="banModalConfirmBtn" onclick="executeBanToggle()" class="w-full py-4 rounded-xl font-black transition-all active:scale-95 shadow-[0_0_15px_rgba(97,27,34,0.5)] text-white">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="logoutModal" class="hidden-view fixed inset-0 glass-heavy z-[70] flex items-center justify-center p-4 backdrop-blur-xl">
+        <div class="glass bg-ccse-dark/90 w-full max-w-[400px] p-6 sm:p-10 rounded-[2rem] border border-ccse-maroon shadow-[0_0_50px_rgba(230,106,25,0.15)] text-center fade-in">
+            <div class="w-16 h-16 rounded-full bg-ccse-maroon/30 border border-ccse-maroon mx-auto flex items-center justify-center mb-6"><span class="text-3xl">👋</span></div>
+            <h2 class="text-2xl sm:text-3xl font-black text-white mb-2 uppercase tracking-tighter drop-shadow-md">Leaving Arena?</h2>
+            <p class="text-gray-400 text-sm sm:text-base mb-8">Are you sure you want to log out? Your session will be securely closed.</p>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button type="button" onclick="closeLogoutModal()" class="w-full py-4 rounded-xl border border-gray-600 text-gray-300 font-bold hover:bg-gray-800 transition-colors">Stay</button>
+                <button type="button" onclick="handleLogout()" class="w-full py-4 rounded-xl bg-ccse-maroon hover:bg-red-800 text-white font-black transition-all active:scale-95 shadow-[0_0_15px_rgba(97,27,34,0.5)]">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="authModal" class="hidden-view fixed inset-0 glass-heavy z-[150] flex items-center justify-center p-4 backdrop-blur-xl">
+        <div class="glass bg-ccse-dark/90 w-full max-w-[550px] p-6 sm:p-10 rounded-[2rem] sm:rounded-[2.5rem] border border-ccse-orange/60 shadow-[0_0_50px_rgba(230,106,25,0.15)] overflow-y-auto modal-scroll max-h-[95vh] sm:max-h-[90vh]">
+            <button type="button" onclick="closeAuth()" class="absolute top-4 right-4 sm:top-6 sm:right-6 text-gray-500 hover:text-white text-2xl sm:text-3xl transition-colors">&times;</button>
+            <h2 id="authTitle" class="text-2xl sm:text-3xl font-black text-white mb-1 sm:mb-2 text-center uppercase tracking-tighter mt-2 drop-shadow-md">Warrior Login</h2>
+            <p id="authSubtitle" class="text-center text-gray-400 text-xs sm:text-sm">Enter your credentials to enter the arena.</p>
+            <form id="authForm" class="flex flex-col gap-4 sm:gap-6 mt-6 sm:mt-8">
+                <div id="signupFields" class="hidden-view flex flex-col gap-4 sm:gap-5 glass bg-black/20 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-ccse-maroon/50 shadow-inner">
+                    <h3 class="text-[9px] sm:text-[10px] uppercase text-ccse-orange font-black tracking-widest drop-shadow-md">Student Information</h3>
+                    <div class="grid grid-cols-[1fr_60px_1fr] sm:grid-cols-3 gap-2 sm:gap-3">
+                        <input id="regFirst" type="text" placeholder="First Name" class="w-full p-3 sm:p-4 rounded-xl bg-ccse-dark border border-ccse-maroon focus:border-ccse-orange text-white text-xs outline-none transition-all shadow-inner">
+                        <input id="regMiddle" type="text" placeholder="M.I." class="w-full p-3 sm:p-4 rounded-xl bg-ccse-dark border border-ccse-maroon focus:border-ccse-orange text-white text-xs outline-none transition-all text-center shadow-inner">
+                        <input id="regLast" type="text" placeholder="Last Name" class="w-full p-3 sm:p-4 rounded-xl bg-ccse-dark border border-ccse-maroon focus:border-ccse-orange text-white text-xs outline-none transition-all shadow-inner">
+                    </div>
+                    <select id="regCollege" class="w-full p-3 sm:p-4 rounded-xl bg-ccse-dark border border-ccse-maroon text-white text-xs appearance-none outline-none cursor-pointer shadow-inner">
+                        <option value="" disabled selected>Select Your College</option>
+                        <option value="Pamantasan ng Lungsod ng San Pablo (PLSP)">PLSP</option>
+                        <option value="College of Computing Sciences and Engineering">CCSE</option>
+                        <option value="College of Hospitality Management and Tourism">CHMT</option>
+                        <option value="College of Accountancy">COA</option>
+                        <option value="College of Business Administration">CBA</option>
+                        <option value="College of Education">COED</option>
+                        <option value="College of Arts and Sciences">CAS</option>
+                        <option value="College of Nursing">CON</option>
+                    </select>
+                </div>
+                <div class="glass bg-black/20 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-ccse-maroon/50 flex flex-col gap-4 sm:gap-5 shadow-inner">
+                    <h3 id="credsHeader" class="text-[9px] sm:text-[10px] uppercase text-ccse-orange font-black tracking-widest hidden-view drop-shadow-md">Account Credentials</h3>
+                    <input id="authEmail" type="email" placeholder="Email Address" required class="w-full p-3 sm:p-4 rounded-xl bg-ccse-dark border border-ccse-maroon text-white text-sm outline-none focus:border-ccse-orange transition-all shadow-inner">
+                    <input id="authPassword" type="password" placeholder="Password" required class="w-full p-3 sm:p-4 rounded-xl bg-ccse-dark border border-ccse-maroon text-white text-sm outline-none focus:border-ccse-orange transition-all shadow-inner">
+                </div>
+                <p id="authError" class="text-ccse-orange text-xs sm:text-sm font-medium text-center m-0 hidden-view"></p>
+                <button type="submit" class="w-full py-4 sm:py-5 rounded-xl sm:rounded-2xl bg-ccse-orange hover:bg-[#c95b12] text-white font-black text-lg sm:text-xl transition-all active:scale-95 shadow-[0_0_20px_rgba(230,106,25,0.3)] mt-1"><span id="authBtnText">LOGIN</span></button>
+            </form>
+            <div class="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-ccse-maroon text-center">
+                <p class="text-gray-400 text-xs sm:text-sm"><span id="authSwitchText">New to the arena?</span> <button type="button" id="authSwitchBtn" onclick="switchMode()" class="text-ccse-orange font-black hover:underline ml-1">Register Now</button></p>
+            </div>
+        </div>
+    </div>
+
+    <main id="gameView" class="app-view hidden-view flex-1 w-full max-w-4xl flex flex-col items-center justify-center px-4 py-6 sm:py-12 z-10">
+        <input type="text" id="mobileKb" class="absolute opacity-0 -z-50 h-0 w-0 pointer-events-none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <div class="glass w-full rounded-2xl sm:rounded-3xl p-4 sm:p-6 mb-6 sm:mb-10 grid grid-cols-2 sm:flex sm:justify-between items-center shadow-[0_0_30px_rgba(230,106,25,0.15)] border-ccse-orange/30 gap-y-4 sm:gap-0 bg-ccse-dark/80 relative overflow-hidden">
+            <div id="gameEventBadge" class="hidden-view absolute top-0 left-1/2 transform -translate-x-1/2 bg-red-600 text-white text-[8px] font-black uppercase tracking-widest px-3 py-0.5 rounded-b-md shadow-md animate-pulse">SPECIAL EVENT</div>
+            <div class="text-left mt-2 sm:mt-0">
+                <p class="text-gray-400 text-[9px] sm:text-[10px] uppercase tracking-widest mb-0.5 sm:mb-1">Round</p>
+                <div class="text-2xl sm:text-3xl font-black mono text-ccse-orange drop-shadow-md"><span id="roundNum">1</span><span class="text-gray-500 text-lg sm:text-xl drop-shadow-none">/3</span></div>
+            </div>
+            <div class="text-right sm:text-left sm:ml-8 mt-2 sm:mt-0">
+                <p class="text-gray-400 text-[9px] sm:text-[10px] uppercase tracking-widest mb-0.5 sm:mb-1">Time Left</p>
+                <div class="text-2xl sm:text-3xl font-black mono text-white"><span id="time">30</span>s</div>
+            </div>
+            <div class="hidden sm:block h-10 w-[1px] bg-ccse-maroon mx-4 lg:mx-8"></div>
+            <div class="text-left sm:text-right">
+                <p class="text-gray-400 text-[9px] sm:text-[10px] uppercase tracking-widest mb-0.5 sm:mb-1">Current WPM</p>
+                <div class="text-2xl sm:text-3xl font-black mono text-white" id="wpm">0</div>
+            </div>
+            <div class="text-right sm:ml-8">
+                <p class="text-gray-400 text-[9px] sm:text-[10px] uppercase tracking-widest mb-0.5 sm:mb-1">Accuracy</p>
+                <div class="text-2xl sm:text-3xl font-black mono text-white"><span id="acc">100</span>%</div>
+            </div>
+        </div>
+        <p class="sm:hidden text-ccse-orange text-xs mb-4 animate-pulse opacity-70">Tap text area to bring up keyboard</p>
+        <div class="relative w-full cursor-text" id="textContainer">
+            <div id="text" class="text-xl sm:text-2xl md:text-4xl mono text-gray-500 leading-relaxed text-justify select-none transition-all duration-200 break-words flex flex-wrap"></div>
+        </div>
+    </main>
+
+    <div id="transitionOverlay" class="hidden-view fixed inset-0 glass-heavy z-40 flex flex-col items-center justify-center text-center px-4 backdrop-blur-xl">
+        <div class="glass bg-ccse-dark/90 p-8 sm:p-12 rounded-[2rem] sm:rounded-[3rem] border-2 border-ccse-orange shadow-[0_0_50px_rgba(230,106,25,0.3)] w-full max-w-lg">
+            <h2 class="text-3xl sm:text-5xl font-black text-white mb-2 uppercase drop-shadow-lg">Round <span id="transRoundCompleted" class="text-ccse-orange">1</span> Clear</h2>
+            <p class="text-base sm:text-xl text-gray-300 mb-6 sm:mb-8 font-mono">Performance: <span id="transWpm" class="text-ccse-orange font-bold">0</span> WPM | <span id="transAcc" class="text-white font-bold">100</span>% Acc</p>
+            <button type="button" onclick="startNextRound()" class="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 bg-ccse-orange hover:bg-[#c95b12] text-white rounded-xl sm:rounded-2xl font-black text-xl sm:text-2xl shadow-[0_0_20px_rgba(230,106,25,0.4)] transition-all active:scale-95">NEXT ROUND &rarr;</button>
+        </div>
+    </div>
+
+    <div id="resultsModal" class="hidden-view fixed inset-0 glass-heavy z-50 flex items-center justify-center p-4 overflow-y-auto modal-scroll backdrop-blur-xl">
+        <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 fade-in my-auto py-8">
+            <div class="glass bg-ccse-dark/80 p-6 sm:p-10 rounded-[2rem] sm:rounded-[2.5rem] border border-ccse-orange/40 relative overflow-hidden flex flex-col justify-center shadow-[0_0_40px_rgba(230,106,25,0.15)]">
+                <h2 class="text-4xl sm:text-5xl font-black text-white mb-2 sm:mb-4 drop-shadow-md">MATCH <span class="text-ccse-orange uppercase italic">Results</span></h2>
+                <p class="text-gray-300 mb-6 sm:mb-10 text-sm sm:text-base">You've finished all 3 rounds. Average results recorded.</p>
+                <div class="grid grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-10">
+                    <div class="glass bg-ccse-dark/90 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-ccse-maroon">
+                        <p class="text-gray-400 text-[9px] sm:text-[10px] uppercase font-bold tracking-widest mb-1 sm:mb-2">Avg WPM</p>
+                        <div class="text-3xl sm:text-5xl font-black mono text-ccse-orange drop-shadow-md" id="finalWpm">0</div>
+                    </div>
+                    <div class="glass bg-ccse-dark/90 p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-ccse-maroon">
+                        <p class="text-gray-400 text-[9px] sm:text-[10px] uppercase font-bold tracking-widest mb-1 sm:mb-2">Avg Acc</p>
+                        <div class="text-3xl sm:text-5xl font-black mono text-white" id="finalAcc">0%</div>
+                    </div>
+                </div>
+                <button type="button" onclick="endGameAndReturn()" class="w-full py-4 sm:py-5 bg-white text-ccse-navy rounded-xl sm:rounded-2xl font-black text-lg sm:text-xl hover:bg-ccse-orange hover:text-white transition-all shadow-xl">BACK TO DASHBOARD</button>
+            </div>
+            <div class="glass bg-ccse-dark/60 p-6 sm:p-10 rounded-[2rem] sm:rounded-[2.5rem] border border-ccse-maroon shadow-2xl">
+                <h3 class="text-xl sm:text-2xl font-black mb-6 sm:mb-8 text-white italic drop-shadow-md" id="resultModalLbTitle">🏆 GLOBAL TOP 5</h3>
+                <div class="space-y-3 sm:space-y-4" id="leaderboardList"></div>
+            </div>
+        </div>
+    </div>
+
+<script src="js/config.js"></script>
+<script src="js/state.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/date-picker.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/game.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
